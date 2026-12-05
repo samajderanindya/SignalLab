@@ -1,0 +1,36 @@
+name: ORBIT API checks
+
+on:
+  push:
+    branches: [orbit/m0-foundation]
+    paths:
+      - "orbit/**"
+      - ".github/workflows/orbit-ci.yml"
+  pull_request:
+    paths:
+      - "orbit/**"
+      - ".github/workflows/orbit-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: orbit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: orbit/pyproject.toml
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check src tests
+      - name: Test
+        run: pytest -q
